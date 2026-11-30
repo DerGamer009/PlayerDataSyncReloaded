@@ -14,7 +14,7 @@ dependencies {
     implementation("redis.clients:jedis:3.10.0")
     
     // JSON
-    implementation("com.google.code.gson:gson:2.10.1")
+    implementation("com.google.code.gson:gson:2.15.0")
 
     // Vault API
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
