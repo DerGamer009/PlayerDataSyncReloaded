@@ -1,0 +1,7 @@
+# Linux runners need LF; keep it in the repository whatever the local setting is.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.jar binary
+*.png binary
+*.zip binary

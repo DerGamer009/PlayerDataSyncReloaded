@@ -1,0 +1,31 @@
+name: Dependency review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Needs the dependency graph (Settings > Code security). Without it the
+      # API answers 403; that must not block every PR, so the step only warns.
+      - name: Review new dependencies
+        id: review
+        continue-on-error: true
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+      - name: Report
+        if: steps.review.outcome == 'failure'
+        run: |
+          echo "::warning::Dependency review did not run or found a high-severity issue. If the log says 'Forbidden', enable the dependency graph under Settings > Code security."
