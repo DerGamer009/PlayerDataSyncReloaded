@@ -1,7 +1,7 @@
 plugins {
     id("xyz.jpenilla.run-paper") version "2.3.1"
     // 8.1.x uses ASM that cannot read Java 25 bytecode (major 69); GradleUp Shadow bundles current ASM.
-    id("com.gradleup.shadow") version "8.3.10"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 dependencies {

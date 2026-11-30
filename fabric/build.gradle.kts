@@ -3,7 +3,7 @@
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
 
 plugins {
-    id("com.gradleup.shadow") version "8.3.10"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 val adapters = listOf("v1_20_R1", "v1_21_R1", "v1_21_R2", "v26_1_R1", "v26_2_R1")
