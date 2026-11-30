@@ -19,7 +19,7 @@ public final class PlayerDataSyncFabricBootstrap implements ModInitializer {
         String module = adapterFor(minecraft);
         if (module == null) {
             throw new IllegalStateException("PlayerDataSync has no Fabric adapter for Minecraft " + minecraft
-                    + " (supported: 1.20.1, 1.21.4, 26.1.x, 26.2.x)");
+                    + " (supported: 1.20.1, 1.21.4, 1.21.11, 26.1.x, 26.2.x)");
         }
 
         String className = "de.craftingstudiopro.playerDataSyncReloaded.fabric." + module + ".PlayerDataSyncFabric";

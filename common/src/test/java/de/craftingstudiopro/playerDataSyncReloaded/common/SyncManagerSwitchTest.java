@@ -578,6 +578,8 @@ class SyncManagerSwitchTest {
         assertEquals(null, Versions.fabricAdapterFor("1.20.4"));
         assertEquals("v1_21_R1", Versions.fabricAdapterFor("1.21.4"));
         assertEquals(null, Versions.fabricAdapterFor("1.21.5"));
+        assertEquals("v1_21_R2", Versions.fabricAdapterFor("1.21.11"));
+        assertEquals(null, Versions.fabricAdapterFor("1.21.10"));
         assertEquals("v26_1_R1", Versions.fabricAdapterFor("26.1"));
         assertEquals("v26_1_R1", Versions.fabricAdapterFor("26.1.2"));
         assertEquals(null, Versions.fabricAdapterFor("26.10"));

@@ -37,3 +37,6 @@ versionModules.forEach {
         include("forge-versions:$it")
     }
 }
+
+// Fabric only: Minecraft 1.21.11 (1.21.5+ changed NBT and inventory APIs, so the 1.21.4 adapter cannot run there).
+include("fabric-versions:v1_21_R2")

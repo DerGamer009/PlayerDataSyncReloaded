@@ -2,6 +2,22 @@
 
 All notable changes to PlayerDataSyncReloaded will be documented in this file.
 
+## [26.12-Alpha.4] - 2026-11-30
+### Added
+- **Fabric adapter for Minecraft 1.21.11** (`fabric-versions:v1_21_R2`): built against 1.21.11 with Mojang's mappings, Fabric Loader 0.19.3, Fabric API 0.141.6+1.21.11. Same code as the 26.x adapters (items as JSON via the item codec, Ender Chest, effects, attributes, location, saturation, game mode, `/pds`, save handshake, `exclusions.items`). 26.12-Alpha.3 had dropped 1.21.11 when it narrowed the supported versions (reported in #6).
+- `fabric.mod.json` and the bootstrap accept exactly 1.21.11 in addition to 1.20.1, 1.21.4, 26.1.x and 26.2.x.
+
+### Fixed
+- A new `player_data` table is created with `pds_saved_at` / `pds_saved_by`; before, they were added right after and logged as missing.
+- The `playerdatasync.properties` template no longer claims that unknown storage types fall back to MySQL or that MongoDB works on Fabric.
+
+### Tested
+- Fabric 1.21.11 on a CitexNode game server (Fabric Loader 0.20.1, Fabric API 0.141.6, MariaDB): start, `/pds status`, `/pds info`, `/pds save` + `/pds load` (inventory with enchantments and custom name, levels, effects restored), save on quit and load on join.
+
+### Notes
+- Paper and Velocity are unchanged apart from the version number and the two fixes above.
+- Inventories stored by the 1.21.4 adapter (gzip NBT) are not readable on 1.21.11 and fail to load with a message.
+
 ## [26.12-Alpha.3] - 2026-11-27
 ### Fixed (data loss and duplication)
 - **An unchanged inventory skipped the whole save.** XP, health, food, ender chest, effects, advancements, balance and location changed without the inventory were not saved, also on quit and in the save handshake, so the next server rolled them back. A save is now only skipped when the whole record is unchanged.
