@@ -12,9 +12,13 @@ pipeline {
         disableConcurrentBuilds(abortPrevious: true)
     }
 
+    // jdk25 is a tool on the controller (CasC) pointing at /opt/java/jdk25;
+    // it sets JAVA_HOME and puts its bin first on PATH.
+    tools {
+        jdk 'jdk25'
+    }
+
     environment {
-        JAVA_HOME = '/opt/java/jdk25'
-        PATH+JDK25 = "/opt/java/jdk25/bin"
         // Gradle uses the agent's JDKs as toolchains instead of downloading them.
         JDK_PATHS = '/opt/java/jdk17,/opt/java/openjdk,/opt/java/jdk25'
         GRADLE_OPTS = '-Dorg.gradle.daemon=false'
