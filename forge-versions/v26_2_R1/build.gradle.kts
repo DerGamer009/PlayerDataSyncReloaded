@@ -1,4 +1,4 @@
-﻿// Forge line aligned with Paper `v26_2_R1` (stub; Forge for MC 26.x not yet released); same MC/Forge as v1_21 until a dedicated 26.x game stack ships.
+// Forge line aligned with Paper `v26_2_R1` (stub; Forge for MC 26.x not yet released); same MC/Forge as v1_21 until a dedicated 26.x game stack ships.
 plugins {
     id("net.minecraftforge.gradle") version "6.0.36"
 }

@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Minecraft, Fabric, Loom and Paper are pinned per adapter on purpose; only
+  # libraries and build plugins are worth a weekly look.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "com.mojang:minecraft"
+      - dependency-name: "net.fabricmc:*"
+      - dependency-name: "net.fabricmc.fabric-api:*"
+      - dependency-name: "io.papermc.paper:*"
+      - dependency-name: "com.velocitypowered:*"
+      - dependency-name: "fabric-loom"
