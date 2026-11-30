@@ -6,7 +6,7 @@ plugins {
     id("com.gradleup.shadow") version "8.3.10"
 }
 
-val adapters = listOf("v1_20_R1", "v1_21_R1", "v26_1_R1", "v26_2_R1")
+val adapters = listOf("v1_20_R1", "v1_21_R1", "v1_21_R2", "v26_1_R1", "v26_2_R1")
 
 dependencies {
     compileOnly("net.fabricmc:fabric-loader:0.15.11")

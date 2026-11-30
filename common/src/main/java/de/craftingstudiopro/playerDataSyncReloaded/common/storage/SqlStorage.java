@@ -94,7 +94,10 @@ public class SqlStorage implements Storage {
                 "uuid VARCHAR(36) PRIMARY KEY," +
                 "name VARCHAR(16) NOT NULL," +
                 "data " + dataColumnType() + " NOT NULL," +
-                "last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP" +
+                "last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
+                // Stamp columns in the table itself, so a new table does not log them as missing.
+                "pds_saved_at BIGINT NULL," +
+                "pds_saved_by VARCHAR(36) NULL" +
                 ")";
 
         try (Connection conn = dataSource.getConnection()) {

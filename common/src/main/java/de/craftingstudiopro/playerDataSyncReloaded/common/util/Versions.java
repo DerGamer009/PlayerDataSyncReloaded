@@ -101,6 +101,7 @@ public final class Versions {
         if (minecraft == null) return null;
         if (minecraft.matches("26\\.2(\\..*|-.*)?")) return "v26_2_R1";
         if (minecraft.matches("26\\.1(\\..*|-.*)?")) return "v26_1_R1";
+        if (minecraft.equals("1.21.11")) return "v1_21_R2";
         if (minecraft.equals("1.21.4")) return "v1_21_R1";
         if (minecraft.equals("1.20.1")) return "v1_20_R1";
         return null;
