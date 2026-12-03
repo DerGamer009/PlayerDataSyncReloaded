@@ -35,7 +35,7 @@ public class UpdateChecker implements Listener {
     }
 
     public void check() {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        plugin.getTasks().async(() -> {
             try {
                 // Only Paper entries: since 26.10 every platform has its own Modrinth entry, and the
                 // newest one may be the Velocity or Fabric jar with a different version number.
@@ -97,11 +97,11 @@ public class UpdateChecker implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         if (updateAvailable && player.hasPermission("playerdatasync.admin")) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            player.getScheduler().runDelayed(plugin, t -> {
                 player.sendMessage("§b§l[PlayerDataSync] §eUpdate available!");
                 player.sendMessage("§8 » §7Version: §f" + latestVersion + " §8(Current: " + currentVersion + ")");
                 player.sendMessage("§8 » §7Download: §bmodrinth.com/plugin/" + projectId);
-            }, 40L); // 2 second delay
+            }, null, 40L); // 2 second delay
         }
     }
 }

@@ -2,6 +2,24 @@
 
 All notable changes to PlayerDataSyncReloaded will be documented in this file.
 
+## [27.01-Alpha.1] - 2026-12-03
+### Added
+- **Folia support** (`folia-supported: true`). The plugin schedules through Paper's region-aware schedulers: work that reads or changes a player (applying a record, capturing it for a save, the handshake answer, autosave, `/pds save|load|saveall`, `PlayerDataSyncAPI#forceSave|forceReload`) runs on the thread that owns the player, background work on the async scheduler, the rest on the global region. On Paper these schedulers run on the main thread as before, so there is one jar for both.
+- `Platform#runForPlayer`: runs on the player's thread, or on the main/global thread when the player is not online.
+
+### Changed
+- The location sync uses `teleportAsync` (required on Folia to move a player to another region; on Paper the target chunk is loaded first).
+- Update notice to admins on join is scheduled on the player.
+
+### Notes
+- `/pds reload` is not available on Folia (it would save and re-read every player from one thread); restart the server instead.
+- Vault economies often do not run on Folia; without one the balance is not synced, as before.
+
+### Tested
+- Two Folia 1.21.11 servers (build 14) on one PostgreSQL with a bot switching between them: inventory, experience level, potion effect and location (teleportAsync) arrive on the other server; changes there and the 20 s autosave arrive back; `/pds info|status|save|saveall|load`, `/pds reload` refused; save on shutdown with a player online.
+- The same test on two Paper 1.21.11 servers (build 132).
+- Not tested: Velocity handshake on Folia, Redis, MongoDB/MySQL on Folia, Vault on Folia.
+
 ## [26.12-Stable] - 2026-12-03
 Release of the 26.12 line. Contains every change of 26.12-Alpha.1 to 26.12-Alpha.4 (see below) and the following since 26.12-Alpha.4.
 

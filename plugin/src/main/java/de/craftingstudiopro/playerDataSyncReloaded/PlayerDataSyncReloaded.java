@@ -19,7 +19,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import dev.faststats.bukkit.BukkitMetrics;
 import dev.faststats.core.Metrics;
 
@@ -40,7 +40,9 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
     private de.craftingstudiopro.playerDataSyncReloaded.common.util.DiscordWebhookManager discordManager;
     private de.craftingstudiopro.playerDataSyncReloaded.common.BackupManager backupManager;
     private PlayerDataSyncAPI api;
-    private BukkitTask autoSaveTask;
+    private ScheduledTask autoSaveTask;
+    private final de.craftingstudiopro.playerDataSyncReloaded.plugin.Tasks tasks =
+            new de.craftingstudiopro.playerDataSyncReloaded.plugin.Tasks(this);
     private final Metrics metrics = BukkitMetrics.factory()
             .token("744d645fca7c2275b2986db7cd58da0c")
             .create(this);
@@ -91,12 +93,11 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
                 } catch (RuntimeException e) {
                     save = CompletableFuture.failedFuture(e);
                 }
-                save.whenComplete((unused, ex) ->
-                        Bukkit.getScheduler().runTask(this, () -> {
-                            if (player.isOnline()) {
-                                player.sendPluginMessage(this, "pds:sync", ack.getBytes(StandardCharsets.UTF_8));
-                            }
-                        }));
+                save.whenComplete((unused, ex) -> tasks.player(player, () -> {
+                    if (player.isOnline()) {
+                        player.sendPluginMessage(this, "pds:sync", ack.getBytes(StandardCharsets.UTF_8));
+                    }
+                }));
             } else if (msg.startsWith("load:")) {
                 // The join event already loads. Only act if that has not happened yet: a client can
                 // send this message too, and reloading on demand would let it reset its own state.
@@ -133,7 +134,10 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
 
         // Players already online (Bukkit /reload, plugin managers) never fire a join for us: load them now.
         for (Player player : Bukkit.getOnlinePlayers()) {
-            syncManager.handleJoin(new de.craftingstudiopro.playerDataSyncReloaded.plugin.BukkitPDSPlayer(player));
+            tasks.player(player, () -> syncManager.handleJoin(new de.craftingstudiopro.playerDataSyncReloaded.plugin.BukkitPDSPlayer(player)));
+        }
+        if (de.craftingstudiopro.playerDataSyncReloaded.plugin.Tasks.isFolia()) {
+            getLogger().info("Running on Folia: player data is read and applied on each player's region thread.");
         }
 
         getLogger().info("PlayerDataSyncReloaded version " + getPluginMeta().getVersion() + " enabled.");
@@ -265,6 +269,7 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
             autoSaveTask.cancel();
             autoSaveTask = null;
         }
+        tasks.cancelAll();
         // Paper disables plugins before it kicks the players, so the quit event never saves them.
         saveOnShutdown();
         if (storage != null) {
@@ -326,17 +331,17 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
 
         long interval = config.getLong("autosave.interval", 300) * 20L; // Convert seconds to ticks
 
-        autoSaveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> {
+        autoSaveTask = tasks.asyncTimer(() -> {
             debug("Starting auto-save for all players...");
             for (org.bukkit.entity.Player player : Bukkit.getOnlinePlayers()) {
-                // We capture on main thread
-                Bukkit.getScheduler().runTask(this, () -> {
+                // Captured on the thread that owns the player (Paper: main thread).
+                tasks.player(player, () -> {
                     if (player.isOnline()) {
                         syncManager.handleQuit(new de.craftingstudiopro.playerDataSyncReloaded.plugin.BukkitPDSPlayer(player), true); // True = isAutosave
                     }
                 });
             }
-        }, interval, interval);
+        }, interval);
     }
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
@@ -492,6 +497,10 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
 
     public boolean isRedisEnabled() {
         return redisManager != null;
+    }
+
+    public de.craftingstudiopro.playerDataSyncReloaded.plugin.Tasks getTasks() {
+        return tasks;
     }
 
     public boolean isDiscordEnabled() {
