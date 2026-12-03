@@ -239,7 +239,16 @@ public abstract class BukkitBaseVersionHandler implements VersionHandler {
                 Bukkit.getLogger().warning("[PlayerDataSync] Skipping location restore for " + player.getName()
                         + ": world '" + data.worldName + "' does not exist on this server.");
             } else {
-                player.teleport(new Location(world, data.x, data.y, data.z, data.yaw, data.pitch));
+                // teleportAsync: Folia only allows moving a player to another region this way; Paper
+                // loads the target chunk first instead of blocking the main thread.
+                String name = player.getName();
+                player.teleportAsync(new Location(world, data.x, data.y, data.z, data.yaw, data.pitch))
+                        .whenComplete((moved, ex) -> {
+                            if (ex != null || !Boolean.TRUE.equals(moved)) {
+                                Bukkit.getLogger().warning("[PlayerDataSync] Could not restore the location of " + name
+                                        + (ex != null ? ": " + ex.getMessage() : " (teleport was cancelled)."));
+                            }
+                        });
             }
         }
     }

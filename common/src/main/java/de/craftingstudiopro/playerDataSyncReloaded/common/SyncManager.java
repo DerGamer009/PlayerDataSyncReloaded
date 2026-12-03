@@ -137,7 +137,7 @@ public class SyncManager {
                 return;
             }
 
-            platform.runTask(() -> {
+            platform.runForPlayer(uuid, () -> {
                 PDSPlayer player = platform.getPlayer(uuid);
                 if (player == null) {
                     // Player is not on this server — nothing to refresh.
@@ -226,7 +226,7 @@ public class SyncManager {
         if (pendingSave != null && !pendingSave.isDone()) {
             // The player rejoined while this server's quit save is still being written: reading now
             // would apply the record before it and the save would then overwrite nothing useful.
-            pendingSave.handle((unused, ex) -> null).thenRun(() -> platform.runTask(() -> {
+            pendingSave.handle((unused, ex) -> null).thenRun(() -> platform.runForPlayer(uuid, () -> {
                 PDSPlayer current = platform.getPlayer(uuid);
                 if (current != null) {
                     handleJoin(current, force);
@@ -253,7 +253,7 @@ public class SyncManager {
         storage.load(uuid).thenAccept(optionalData -> {
             if (optionalData.isPresent()) {
                 PlayerData data = optionalData.get();
-                platform.runTask(() -> applyData(player, data, startTime, force, session));
+                platform.runForPlayer(uuid, () -> applyData(player, data, startTime, force, session));
             } else {
                 loaded.add(uuid);
                 basisSavedAt.put(uuid, 0L);
@@ -283,7 +283,7 @@ public class SyncManager {
             boolean retryForce = force || Boolean.TRUE.equals(queued);
             long delay = 1000L << (attempt - 1);
             logger.warning("Retrying load for " + player.getName() + " in " + delay + " ms (attempt " + attempt + "/" + MAX_LOAD_RETRIES + ").");
-            CompletableFuture.delayedExecutor(delay, TimeUnit.MILLISECONDS).execute(() -> platform.runTask(() -> {
+            CompletableFuture.delayedExecutor(delay, TimeUnit.MILLISECONDS).execute(() -> platform.runForPlayer(uuid, () -> {
                 PDSPlayer current = platform.getPlayer(uuid);
                 if (current != null) {
                     handleJoin(current, retryForce);
@@ -303,7 +303,7 @@ public class SyncManager {
         gaveUp.add(uuid);
         logger.severe("Giving up loading data for " + player.getName() + ". Their progress on this server is not saved until "
                 + "/pds load " + player.getName() + " or a rejoin succeeds.");
-        platform.runTask(() -> {
+        platform.runForPlayer(uuid, () -> {
             String syncFailed = platform.getConfigString("messages.sync_failed", "&cFailed to sync your data. Please contact an admin.");
             if (!syncFailed.isEmpty() && platform.isOnline(uuid)) {
                 platform.sendMessage(uuid, syncFailed);
@@ -318,7 +318,7 @@ public class SyncManager {
         syncInProgress.remove(uuid);
         Boolean force = reloadRequested.remove(uuid);
         if (force != null) {
-            platform.runTask(() -> {
+            platform.runForPlayer(uuid, () -> {
                 // Look the player up again: after a reconnect the old player object is gone.
                 PDSPlayer current = platform.getPlayer(uuid);
                 if (current != null) {
@@ -415,7 +415,7 @@ public class SyncManager {
                 if (!newer) {
                     return;
                 }
-                platform.runTask(() -> {
+                platform.runForPlayer(uuid, () -> {
                     PDSPlayer player = platform.getPlayer(uuid);
                     if (player != null) {
                         outdatedReloads.increment();
@@ -435,7 +435,7 @@ public class SyncManager {
             return; // e.g. a record this server cannot decrypt: do not reload on every autosave
         }
         lastStaleReload.put(uuid, now);
-        platform.runTask(() -> {
+        platform.runForPlayer(uuid, () -> {
             PDSPlayer current = platform.getPlayer(uuid);
             if (current != null && platform.isOnline(uuid)) {
                 handleJoin(current, true);
@@ -464,7 +464,7 @@ public class SyncManager {
         refusedSaves.remove(uuid);
         lastSaveMillis.remove(uuid);
         lastSavedFingerprint.remove(uuid);
-        save.whenComplete((unused, ex) -> platform.runTask(() -> {
+        save.whenComplete((unused, ex) -> platform.runForPlayer(uuid, () -> {
             if (!platform.isOnline(uuid)) {
                 ownSavedAt.remove(uuid);
                 lastSavedFingerprint.remove(uuid);

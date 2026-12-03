@@ -26,13 +26,13 @@ public class BukkitPlayerDataSyncAPI implements PlayerDataSyncAPI {
     @Override
     public CompletableFuture<Void> forceSave(UUID uuid) {
         CompletableFuture<Void> future = new CompletableFuture<>();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player == null) {
-                future.completeExceptionally(new IllegalArgumentException("Player is not online: " + uuid));
-                return;
-            }
-
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            future.completeExceptionally(new IllegalArgumentException("Player is not online: " + uuid));
+            return future;
+        }
+        // Captured on the thread that owns the player (Paper: main thread, Folia: their region).
+        plugin.getTasks().player(player, () -> {
             try {
                 // Complete when the save has been written, not when it was started.
                 plugin.getSyncManager().handleQuit(new BukkitPDSPlayer(player)).whenComplete((unused, ex) -> {
@@ -45,27 +45,26 @@ public class BukkitPlayerDataSyncAPI implements PlayerDataSyncAPI {
             } catch (Exception ex) {
                 future.completeExceptionally(ex);
             }
-        });
+        }, () -> future.completeExceptionally(new IllegalArgumentException("Player is not online: " + uuid)));
         return future;
     }
 
     @Override
     public CompletableFuture<Void> forceReload(UUID uuid) {
         CompletableFuture<Void> future = new CompletableFuture<>();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player == null) {
-                future.completeExceptionally(new IllegalArgumentException("Player is not online: " + uuid));
-                return;
-            }
-
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            future.completeExceptionally(new IllegalArgumentException("Player is not online: " + uuid));
+            return future;
+        }
+        plugin.getTasks().player(player, () -> {
             try {
                 plugin.getSyncManager().handleJoin(new BukkitPDSPlayer(player), true);
                 future.complete(null);
             } catch (Exception ex) {
                 future.completeExceptionally(ex);
             }
-        });
+        }, () -> future.completeExceptionally(new IllegalArgumentException("Player is not online: " + uuid)));
         return future;
     }
 }

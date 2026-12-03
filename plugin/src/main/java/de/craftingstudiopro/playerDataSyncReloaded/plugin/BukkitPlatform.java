@@ -11,9 +11,11 @@ import java.util.logging.Logger;
 
 public class BukkitPlatform implements Platform {
     private final JavaPlugin plugin;
+    private final Tasks tasks;
 
     public BukkitPlatform(JavaPlugin plugin) {
         this.plugin = plugin;
+        this.tasks = new Tasks(plugin);
     }
 
     @Override
@@ -23,12 +25,23 @@ public class BukkitPlatform implements Platform {
 
     @Override
     public void runTask(Runnable task) {
-        Bukkit.getScheduler().runTask(plugin, task);
+        tasks.global(task);
     }
 
     @Override
     public void runTaskAsync(Runnable task) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, task);
+        tasks.async(task);
+    }
+
+    @Override
+    public void runForPlayer(UUID uuid, Runnable task) {
+        org.bukkit.entity.Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            tasks.global(task);
+        } else {
+            // If the player leaves before it runs, run it anyway: it finds them gone and cleans up.
+            tasks.player(player, task, task);
+        }
     }
 
     @Override

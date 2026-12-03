@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.CompletableFuture;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -39,6 +40,12 @@ public class PDSCommand implements CommandExecutor, TabCompleter {
         String subCommand = args[0].toLowerCase();
         switch (subCommand) {
             case "reload":
+                if (de.craftingstudiopro.playerDataSyncReloaded.plugin.Tasks.isFolia()) {
+                    // A reload saves and re-reads every player from one thread; on Folia each player
+                    // belongs to their region's thread.
+                    sender.sendMessage("\u00A7c/pds reload is not available on Folia. Restart the server to apply config changes.");
+                    return true;
+                }
                 plugin.reloadPlugin();
                 sender.sendMessage("\u00A7aConfiguration and connections reloaded.");
                 return true;
@@ -59,10 +66,18 @@ public class PDSCommand implements CommandExecutor, TabCompleter {
                 }
                 String savedName = saveTarget.getName();
                 sender.sendMessage("\u00A77Saving data for " + savedName + "...");
-                plugin.getSyncManager().handleQuit(new BukkitPDSPlayer(saveTarget)).whenComplete((unused, ex) ->
-                        Bukkit.getScheduler().runTask(plugin, () -> sender.sendMessage(ex == null
-                                ? "\u00A7aSaved data for " + savedName + "."
-                                : "\u00A7cCould not save data for " + savedName + ": " + ex.getMessage())));
+                plugin.getTasks().player(saveTarget, () -> {
+                    CompletableFuture<Void> save;
+                    try {
+                        save = plugin.getSyncManager().handleQuit(new BukkitPDSPlayer(saveTarget));
+                    } catch (RuntimeException e) {
+                        save = CompletableFuture.failedFuture(e);
+                    }
+                    // CommandSender.sendMessage may be called from any thread.
+                    save.whenComplete((unused, ex) -> sender.sendMessage(ex == null
+                            ? "\u00A7aSaved data for " + savedName + "."
+                            : "\u00A7cCould not save data for " + savedName + ": " + ex.getMessage()));
+                }, () -> sender.sendMessage("\u00A7cNot saved: " + savedName + " left the server."));
                 return true;
             case "load":
                 if (args.length < 2) {
@@ -74,14 +89,16 @@ public class PDSCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage("\u00A7cPlayer not found.");
                     return true;
                 }
-                plugin.getSyncManager().handleJoin(new BukkitPDSPlayer(loadTarget), true);
+                plugin.getTasks().player(loadTarget, () ->
+                        plugin.getSyncManager().handleJoin(new BukkitPDSPlayer(loadTarget), true));
                 sender.sendMessage("\u00A7aManually loading data for " + loadTarget.getName());
                 return true;
             case "saveall":
                 int online = 0;
                 for (org.bukkit.entity.Player player : Bukkit.getOnlinePlayers()) {
                     // Not the autosave path: no cooldown, and other servers are notified over Redis.
-                    plugin.getSyncManager().handleQuit(new BukkitPDSPlayer(player), false);
+                    plugin.getTasks().player(player, () ->
+                            plugin.getSyncManager().handleQuit(new BukkitPDSPlayer(player), false));
                     online++;
                 }
                 sender.sendMessage("\u00A7aTriggered save for " + online + " online player(s).");
