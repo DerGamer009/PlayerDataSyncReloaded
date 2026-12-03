@@ -76,7 +76,8 @@ public class BackupManager {
             }
 
             return chain.thenRun(() -> {
-                try (OutputStream os = new GZIPOutputStream(new FileOutputStream(file))) {
+                try (OutputStream out = new FileOutputStream(file);
+                     OutputStream os = new GZIPOutputStream(out)) {
                     String json = gson.toJson(allData);
                     os.write(json.getBytes(StandardCharsets.UTF_8));
                     logger.info("Successfully exported " + allData.size() + " players to backup.");
@@ -95,8 +96,9 @@ public class BackupManager {
 
         return CompletableFuture.runAsync(() -> {
             logger.info("Starting backup import from: " + file.getName());
-            try (InputStream is = new GZIPInputStream(new FileInputStream(file))) {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+            try (InputStream raw = new FileInputStream(file);
+                 InputStream is = new GZIPInputStream(raw);
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
                 List<PlayerData> dataList = gson.fromJson(reader, new TypeToken<List<PlayerData>>(){}.getType());
 
                 logger.info("Found " + dataList.size() + " players in backup. Importing...");

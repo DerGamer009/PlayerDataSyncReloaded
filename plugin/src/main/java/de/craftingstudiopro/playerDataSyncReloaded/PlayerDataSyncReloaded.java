@@ -136,7 +136,7 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
             syncManager.handleJoin(new de.craftingstudiopro.playerDataSyncReloaded.plugin.BukkitPDSPlayer(player));
         }
 
-        getLogger().info("PlayerDataSyncReloaded version " + getDescription().getVersion() + " enabled.");
+        getLogger().info("PlayerDataSyncReloaded version " + getPluginMeta().getVersion() + " enabled.");
     }
 
     private boolean setupVersionHandler() {
@@ -242,7 +242,7 @@ public final class PlayerDataSyncReloaded extends JavaPlugin implements Listener
     }
 
     private void sendBanner() {
-        String version = getDescription().getVersion();
+        String version = getPluginMeta().getVersion();
         String authors = "CraftingStudioPro, DerGamer09";
 
         Bukkit.getConsoleSender().sendMessage("§b");
