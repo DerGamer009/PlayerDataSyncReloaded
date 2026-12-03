@@ -9,7 +9,7 @@ pluginManagement {
 
 plugins {
     // Auto-provisions missing JDKs (needed for MC 26.x toolchain = Java 25) via Foojay Disco API.
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 rootProject.name = "PlayerDataSyncReloaded"
