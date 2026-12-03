@@ -2,6 +2,26 @@
 
 All notable changes to PlayerDataSyncReloaded will be documented in this file.
 
+## [26.12-Stable] - 2026-12-03
+Release of the 26.12 line. Contains every change of 26.12-Alpha.1 to 26.12-Alpha.4 (see below) and the following since 26.12-Alpha.4.
+
+### Fixed
+- Backup export and import, and the update check, close their file and network streams even when opening the GZIP stream or the reader fails.
+- Version comparison no longer throws on version numbers too large for an int; they count as the largest value.
+
+### Changed
+- PostgreSQL driver 42.2.27 -> 42.7.15, Gson 2.10.1 -> 2.15.0.
+- Deprecated calls replaced: `URI.create(...).toURL()` instead of `new URL(...)`, `getPluginMeta()` instead of `getDescription()`.
+
+### Tested
+- Unit tests and the release checks of the CI (jar contents, bundled adapters, versions).
+- Fabric 1.21.11 on a live server (see 26.12-Alpha.4).
+- Not tested on a live network: the Paper and Velocity changes of 26.12-Alpha.1 to Alpha.3 (load lock, quick rejoin, `LONGTEXT` column, handshake request ids, MongoDB save check).
+
+### Notes
+- Update all servers of a network together.
+- The MariaDB driver stays on 2.7.x; 4.x needs a test against MySQL servers first.
+
 ## [26.12-Alpha.4] - 2026-11-30
 ### Added
 - **Fabric adapter for Minecraft 1.21.11** (`fabric-versions:v1_21_R2`): built against 1.21.11 with Mojang's mappings, Fabric Loader 0.19.3, Fabric API 0.141.6+1.21.11. Same code as the 26.x adapters (items as JSON via the item codec, Ender Chest, effects, attributes, location, saturation, game mode, `/pds`, save handshake, `exclusions.items`). 26.12-Alpha.3 had dropped 1.21.11 when it narrowed the supported versions (reported in #6).
