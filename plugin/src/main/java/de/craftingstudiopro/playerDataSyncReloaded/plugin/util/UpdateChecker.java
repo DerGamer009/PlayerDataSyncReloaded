@@ -11,8 +11,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -27,7 +28,7 @@ public class UpdateChecker implements Listener {
 
     public UpdateChecker(PlayerDataSyncReloaded plugin) {
         this.plugin = plugin;
-        this.currentVersion = plugin.getDescription().getVersion();
+        this.currentVersion = plugin.getPluginMeta().getVersion();
 
         // Register listener for join notifications
         Bukkit.getPluginManager().registerEvents(this, plugin);
@@ -39,15 +40,21 @@ public class UpdateChecker implements Listener {
                 // Only Paper entries: since 26.10 every platform has its own Modrinth entry, and the
                 // newest one may be the Velocity or Fabric jar with a different version number.
                 String loaders = URLEncoder.encode("[\"paper\"]", StandardCharsets.UTF_8);
-                URL url = new URL("https://api.modrinth.com/v2/project/" + projectId + "/version?loaders=" + loaders);
-                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                HttpURLConnection connection = (HttpURLConnection) URI.create(
+                        "https://api.modrinth.com/v2/project/" + projectId + "/version?loaders=" + loaders)
+                        .toURL().openConnection();
                 connection.setRequestMethod("GET");
                 connection.setRequestProperty("User-Agent", "PlayerDataSyncReloaded-UpdateChecker");
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(5000);
 
                 if (connection.getResponseCode() == 200) {
-                    JsonArray versions = JsonParser.parseReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)).getAsJsonArray();
+                    JsonArray versions;
+                    try (Reader reader = new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)) {
+                        versions = JsonParser.parseReader(reader).getAsJsonArray();
+                    } finally {
+                        connection.disconnect();
+                    }
                     latestVersion = newestFor(versions, isPreRelease(currentVersion));
 
                     if (latestVersion != null) {

@@ -43,12 +43,24 @@ public final class Versions {
         return Integer.compare(suffixNumber(a), suffixNumber(b));
     }
 
+    /** A run of ASCII digits as an int; numbers too large for an int count as Integer.MAX_VALUE. */
+    static int toInt(String digits) {
+        long value = 0;
+        for (int i = 0; i < digits.length(); i++) {
+            value = value * 10 + (digits.charAt(i) - '0');
+            if (value > Integer.MAX_VALUE) {
+                return Integer.MAX_VALUE;
+            }
+        }
+        return (int) value;
+    }
+
     private static int[] leadingNumbers(String version) {
         String[] parts = version.trim().split("-", 2)[0].split("\\.");
         int[] out = new int[parts.length];
         for (int i = 0; i < parts.length; i++) {
             String digits = parts[i].replaceAll("[^0-9]", "");
-            out[i] = digits.isEmpty() ? 0 : Integer.parseInt(digits);
+            out[i] = digits.isEmpty() ? 0 : toInt(digits);
         }
         return out;
     }
@@ -59,7 +71,7 @@ public final class Versions {
         Matcher m = DIGITS.matcher(dash[1]);
         int last = 0;
         while (m.find()) {
-            last = Integer.parseInt(m.group(1));
+            last = toInt(m.group(1));
         }
         return last;
     }
@@ -70,8 +82,8 @@ public final class Versions {
         if (!m.find()) {
             return null;
         }
-        return new int[]{Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)),
-                m.group(3) == null ? 0 : Integer.parseInt(m.group(3))};
+        return new int[]{toInt(m.group(1)), toInt(m.group(2)),
+                m.group(3) == null ? 0 : toInt(m.group(3))};
     }
 
     /** Compares a parsed Minecraft version with major.minor.patch. */
