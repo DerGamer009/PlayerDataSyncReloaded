@@ -5,7 +5,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.20.4-R0.1-SNAPSHOT")
     
     // Database Drivers
-    implementation("com.zaxxer:HikariCP:4.0.3") // Java 8 compatible version
+    implementation("com.zaxxer:HikariCP:7.1.0") // Java 8 compatible version
     implementation("org.mariadb.jdbc:mariadb-java-client:2.7.12") // Java 8 compatible
     implementation("org.postgresql:postgresql:42.7.15") // Java 8 compatible
     implementation("org.mongodb:mongodb-driver-sync:4.11.1") // Java 8 compatible
