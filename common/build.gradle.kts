@@ -11,7 +11,7 @@ dependencies {
     implementation("org.mongodb:mongodb-driver-sync:4.11.1") // Java 8 compatible
     
     // Redis (Jedis 3.x is Java 8 compatible)
-    implementation("redis.clients:jedis:3.10.0")
+    implementation("redis.clients:jedis:8.1.0")
     
     // JSON
     implementation("com.google.code.gson:gson:2.15.0")
